@@ -44,10 +44,7 @@ jobs:
 
       # 5. 构建 Docker 镜像并推送至 GitHub GHCR
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: |
-            ghcr.io/${{ toLower(github.repository) }}:latest
-            ghcr.io/${{ toLower(github.repository) }}:${{ github.sha }}
+        run: |
+          IMAGE=ghcr.io/$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')
+          docker buildx build --push --tag "${IMAGE}:latest" --tag "${IMAGE}:${GITHUB_SHA}" .
+        shell: bash
